@@ -1,0 +1,46 @@
+# Sets the kernel options MongoDB wants on the worker nodes. PRIVILEGED: apply
+# only if your platform has no node configuration of its own, and only on nodes
+# meant for MongoDB:
+#   kubectl label node NODE mongodb-node=true
+#   kubectl apply -f optional/node-tuning-daemonset.yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: mongodb-node-tuning
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels: {app: mongodb-node-tuning}
+  template:
+    metadata:
+      labels: {app: mongodb-node-tuning}
+    spec:
+      nodeSelector: {mongodb-node: "true"}
+      automountServiceAccountToken: false
+      initContainers:
+        - name: tune
+          image: mongo:9.0.9
+          securityContext: {privileged: true, runAsUser: 0}
+          command:
+            - bash
+            - -ec
+            - |
+              thp=/sys/kernel/mm/transparent_hugepage
+              echo always > $thp/enabled
+              echo defer+madvise > $thp/defrag
+              echo 0 > $thp/khugepaged/max_ptes_none
+              echo 1 > /proc/sys/vm/overcommit_memory
+              echo 1 > /proc/sys/vm/swappiness
+              echo 262144 > /proc/sys/vm/max_map_count
+      containers:
+        - name: idle
+          image: mongo:9.0.9
+          command: [sleep, infinity]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 1m, memory: 8Mi}
+            limits: {memory: 32Mi}

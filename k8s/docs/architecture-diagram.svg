@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="MongoDB StatefulSet of three pods on three worker nodes, each with its own volume; applications in the cluster write to the primary, which replicates to two secondaries; a backup CronJob writes to a backup volume"><defs>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00684a"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fa8"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+</defs><rect width="1200" height="720" fill="#fff"/>
+<text x="30" y="40" font-size="22" font-weight="700" fill="#1f2933" text-anchor="start">MongoDB 9.0.9 replica set on Kubernetes</text>
+<rect x="30" y="62" width="1140" height="630" rx="8" fill="none" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="46" y="84" font-size="13" font-weight="600" fill="#52606d" text-anchor="start">Kubernetes cluster</text>
+<rect x="390" y="96" width="420" height="62" rx="8" fill="#eef4fb" stroke="#1d5fa8" stroke-width="1.5" />
+<text x="600" y="121" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">Application pods</text>
+<text x="600" y="143" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">namespace labelled mongodb-access=true</text>
+<rect x="55" y="202" width="1090" height="330" rx="8" fill="#fafbfc" stroke="#9aa5b1" stroke-width="1.5" />
+<text x="72" y="518" font-size="12" font-weight="600" fill="#52606d" text-anchor="start">Namespace mongodb: StatefulSet, headless Service, NetworkPolicy, PodDisruptionBudget</text>
+<rect x="80" y="242" width="320" height="250" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.5" />
+<text x="92" y="262" font-size="12" font-weight="600" fill="#52606d" text-anchor="start">Worker node 1</text>
+<rect x="100" y="278" width="280" height="104" rx="8" fill="#f0f1f3" stroke="#7b8794" stroke-width="1.5" />
+<text x="240" y="302" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">Pod mongodb-0</text>
+<text x="240" y="324" font-size="14" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="240" y="346" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">init: copies its own certificate</text>
+<text x="240" y="366" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle">mongod on 27017, TLS and X.509</text>
+<polyline points="240,382 240,408" fill="none" stroke="#52606d" stroke-width="2" marker-end="url(#m)"/>
+<rect x="100" y="410" width="280" height="62" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="240" y="436" font-size="12" font-weight="600" fill="#1f2933" text-anchor="middle">PersistentVolume data-mongodb-0</text>
+<text x="240" y="456" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">100 GiB, XFS recommended</text>
+<rect x="440" y="242" width="320" height="250" rx="8" fill="#fff" stroke="#00684a" stroke-width="2.5" />
+<text x="452" y="262" font-size="12" font-weight="600" fill="#52606d" text-anchor="start">Worker node 2</text>
+<rect x="460" y="278" width="280" height="104" rx="8" fill="#e6f2ee" stroke="#00684a" stroke-width="1.5" />
+<text x="600" y="302" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">Pod mongodb-1</text>
+<text x="600" y="324" font-size="14" font-weight="700" fill="#00684a" text-anchor="middle">PRIMARY</text>
+<text x="600" y="346" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">init: copies its own certificate</text>
+<text x="600" y="366" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle">mongod on 27017, TLS and X.509</text>
+<polyline points="600,382 600,408" fill="none" stroke="#52606d" stroke-width="2" marker-end="url(#m)"/>
+<rect x="460" y="410" width="280" height="62" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="600" y="436" font-size="12" font-weight="600" fill="#1f2933" text-anchor="middle">PersistentVolume data-mongodb-1</text>
+<text x="600" y="456" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">100 GiB, XFS recommended</text>
+<rect x="800" y="242" width="320" height="250" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.5" />
+<text x="812" y="262" font-size="12" font-weight="600" fill="#52606d" text-anchor="start">Worker node 3</text>
+<rect x="820" y="278" width="280" height="104" rx="8" fill="#f0f1f3" stroke="#7b8794" stroke-width="1.5" />
+<text x="960" y="302" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">Pod mongodb-2</text>
+<text x="960" y="324" font-size="14" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="960" y="346" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">init: copies its own certificate</text>
+<text x="960" y="366" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle">mongod on 27017, TLS and X.509</text>
+<polyline points="960,382 960,408" fill="none" stroke="#52606d" stroke-width="2" marker-end="url(#m)"/>
+<rect x="820" y="410" width="280" height="62" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="960" y="436" font-size="12" font-weight="600" fill="#1f2933" text-anchor="middle">PersistentVolume data-mongodb-2</text>
+<text x="960" y="456" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">100 GiB, XFS recommended</text>
+<polyline points="600,158 600,276" fill="none" stroke="#1d5fa8" stroke-width="2" marker-end="url(#b)"/>
+<rect x="505" y="185" width="190" height="19" rx="8" fill="#fafbfc" stroke="none" stroke-width="0" />
+<text x="600" y="199" font-size="13" font-weight="600" fill="#1d5fa8" text-anchor="middle">Writes and default reads</text>
+<polyline points="460,330 382,330" fill="none" stroke="#00684a" stroke-width="2" marker-end="url(#g)"/>
+<text x="420" y="320" font-size="12" font-weight="700" fill="#00684a" text-anchor="middle">Oplog</text>
+<polyline points="740,330 818,330" fill="none" stroke="#00684a" stroke-width="2" marker-end="url(#g)"/>
+<text x="780" y="320" font-size="12" font-weight="700" fill="#00684a" text-anchor="middle">Oplog</text>
+<rect x="440" y="590" width="320" height="70" rx="8" fill="#fdf6ec" stroke="#b45309" stroke-width="1.5" />
+<text x="600" y="618" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">CronJob mongodb-backup, 02:00</text>
+<text x="600" y="640" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">mongodump from a secondary</text>
+<rect x="820" y="590" width="300" height="70" rx="8" fill="#fdf6ec" stroke="#b45309" stroke-width="1.5" />
+<text x="970" y="618" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">PersistentVolume mongodb-backup</text>
+<text x="970" y="640" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">copy elsewhere yourself</text>
+<polyline points="600,590 600,534" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#o)"/>
+<text x="612" y="566" font-size="12" font-weight="600" fill="#b45309" text-anchor="start">reads</text>
+<polyline points="760,625 818,625" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#o)"/>
+<rect x="80" y="590" width="300" height="70" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1.5" />
+<text x="230" y="618" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">CronJob mongodb-health</text>
+<text x="230" y="640" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">every 5 minutes</text>
+<polyline points="230,590 230,534" fill="none" stroke="#52606d" stroke-width="2" marker-end="url(#m)" stroke-dasharray="5 4"/>
+<text x="242" y="566" font-size="12" font-weight="600" fill="#52606d" text-anchor="start">rs.status()</text>
+</svg>

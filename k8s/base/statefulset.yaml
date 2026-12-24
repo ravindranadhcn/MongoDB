@@ -1,0 +1,124 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mongodb
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  labels: {app: mongodb}
+spec:
+  serviceName: mongodb-svc
+  replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy: {type: RollingUpdate}
+  selector:
+    matchLabels: {app: mongodb}
+  template:
+    metadata:
+      labels: {app: mongodb}
+    spec:
+      serviceAccountName: mongodb
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: {app: mongodb}
+              topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: mongodb}
+      initContainers:
+        # Copies only this pod's key. The mongod container never sees the others.
+        - name: select-certificate
+          image: mongo:9.0.9
+          command:
+            - bash
+            - -ec
+            - |
+              install -m 400 "/all/$HOSTNAME.pem" /tls/server.pem
+              install -m 444 /all/ca.crt /tls/ca.crt
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: tls-all, mountPath: /all, readOnly: true}
+            - {name: tls, mountPath: /tls}
+      containers:
+        - name: mongod
+          image: mongo:9.0.9
+          command: [mongod, --config, /etc/mongo/mongod.conf]
+          ports:
+            - {name: mongodb, containerPort: 27017}
+          env:
+            - {name: HOME, value: /tmp}
+            # Required by the memory allocator in MongoDB 8.0+
+            - {name: GLIBC_TUNABLES, value: glibc.pthread.rseq=0}
+          resources:
+            requests: {cpu: "2", memory: 8Gi}
+            limits: {cpu: "2", memory: 8Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          startupProbe:
+            tcpSocket: {port: mongodb}
+            periodSeconds: 10
+            failureThreshold: 180   # up to 30 minutes for crash recovery
+          livenessProbe:
+            tcpSocket: {port: mongodb}
+            periodSeconds: 20
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - mongodb://127.0.0.1:27017/?directConnection=true
+                - --tls
+                - --tlsCAFile=/etc/mongodb/tls/ca.crt
+                - --quiet
+                - --norc
+                # Not ready while a member is still copying or recovering data
+                - --eval
+                - "const h = db.hello(); quit(!h.setName || h.isWritablePrimary || h.secondary ? 0 : 1)"
+            periodSeconds: 20
+            timeoutSeconds: 15
+          volumeMounts:
+            - {name: data, mountPath: /data/db}
+            - {name: config, mountPath: /etc/mongo, readOnly: true}
+            - {name: tls, mountPath: /etc/mongodb/tls, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: mongodb-config}
+        - name: tls-all
+          secret: {secretName: mongodb-tls, defaultMode: 0440}
+        - name: tls
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 100Gi}

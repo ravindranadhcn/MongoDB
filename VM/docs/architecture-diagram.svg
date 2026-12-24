@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Three-node MongoDB replica set across three availability zones: applications write to the primary over TLS, two secondaries replicate the oplog, and backups leave the backup node for off-site storage">
+<defs>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#00684a"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d5fa8"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#52606d"/></marker>
+</defs><rect width="1280" height="900" fill="#ffffff"/>
+<text x="40" y="42" font-size="24" font-weight="700" fill="#1f2933" text-anchor="start">MongoDB 3-node replica set: rs-prod</text>
+<text x="40" y="66" font-size="14" font-weight="400" fill="#52606d" text-anchor="start">MongoDB Community 9.0.9 on Linux VMs. All connections use TLS on port 27017.</text>
+<rect x="400" y="92" width="480" height="72" rx="8" fill="#eef4fb" stroke="#1d5fa8" stroke-width="1.5" />
+<text x="640" y="121" font-size="17" font-weight="700" fill="#1f2933" text-anchor="middle">Application servers</text>
+<text x="640" y="145" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">MongoDB driver with all 3 hosts and replicaSet=rs-prod</text>
+<rect x="40" y="92" width="240" height="72" rx="8" fill="#f7f7f8" stroke="#52606d" stroke-width="1.5" />
+<text x="160" y="121" font-size="17" font-weight="700" fill="#1f2933" text-anchor="middle">Admin network</text>
+<text x="160" y="145" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">SSH 22, mongosh 27017</text>
+<rect x="40" y="262" width="380" height="430" rx="10" fill="#fafbfc" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="56" y="285" font-size="13" font-weight="600" fill="#52606d" text-anchor="start">Availability zone A</text>
+<rect x="70" y="302" width="320" height="370" rx="8" fill="#ffffff" stroke="#7b8794" stroke-width="1.5" />
+<rect x="70" y="302" width="320" height="40" rx="8" fill="#e4e7eb" stroke="#7b8794" stroke-width="1.5" />
+<text x="230" y="328" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">SECONDARY</text>
+<text x="230" y="368" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">mongo1.example.internal</text>
+<text x="230" y="388" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">10.0.1.11</text>
+<text x="230" y="438" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Copies the oplog, votes</text>
+<text x="230" y="458" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">Can become primary</text>
+<rect x="90" y="508" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="230" y="526" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">mongod 9.0.9 (systemd)</text>
+<text x="230" y="543" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">1 vote, priority 1, X.509 member certificate</text>
+<rect x="90" y="562" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="230" y="580" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Dedicated XFS data disk</text>
+<text x="230" y="597" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">WiredTiger data, journal, oplog</text>
+<rect x="90" y="616" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="230" y="634" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Health check every 5 min</text>
+<text x="230" y="651" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">lag, disk, oplog, certificate expiry</text>
+<rect x="450" y="262" width="380" height="430" rx="10" fill="#fafbfc" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="466" y="285" font-size="13" font-weight="600" fill="#52606d" text-anchor="start">Availability zone B</text>
+<rect x="480" y="302" width="320" height="370" rx="8" fill="#ffffff" stroke="#00684a" stroke-width="2.5" />
+<rect x="480" y="302" width="320" height="40" rx="8" fill="#00684a" stroke="#00684a" stroke-width="1.5" />
+<text x="640" y="328" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">PRIMARY</text>
+<text x="640" y="368" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">mongo2.example.internal</text>
+<text x="640" y="388" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">10.0.2.11</text>
+<text x="640" y="438" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Accepts all writes</text>
+<text x="640" y="458" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">Any node can hold this role</text>
+<rect x="500" y="508" width="280" height="44" rx="8" fill="#f0f7f4" stroke="#9aa5b1" stroke-width="1" />
+<text x="640" y="526" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">mongod 9.0.9 (systemd)</text>
+<text x="640" y="543" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">1 vote, priority 1, X.509 member certificate</text>
+<rect x="500" y="562" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="640" y="580" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Dedicated XFS data disk</text>
+<text x="640" y="597" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">WiredTiger data, journal, oplog</text>
+<rect x="500" y="616" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="640" y="634" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Health check every 5 min</text>
+<text x="640" y="651" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">lag, disk, oplog, certificate expiry</text>
+<rect x="860" y="262" width="380" height="430" rx="10" fill="#fafbfc" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="876" y="285" font-size="13" font-weight="600" fill="#52606d" text-anchor="start">Availability zone C</text>
+<rect x="890" y="302" width="320" height="370" rx="8" fill="#ffffff" stroke="#7b8794" stroke-width="1.5" />
+<rect x="890" y="302" width="320" height="40" rx="8" fill="#e4e7eb" stroke="#7b8794" stroke-width="1.5" />
+<text x="1050" y="328" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">SECONDARY</text>
+<text x="1050" y="368" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">mongo3.example.internal</text>
+<text x="1050" y="388" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">10.0.3.11</text>
+<text x="1050" y="438" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Copies the oplog, votes</text>
+<text x="1050" y="458" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">Can become primary</text>
+<rect x="910" y="508" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="1050" y="526" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">mongod 9.0.9 (systemd)</text>
+<text x="1050" y="543" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">1 vote, priority 1, X.509 member certificate</text>
+<rect x="910" y="562" width="280" height="44" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="1050" y="580" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Dedicated XFS data disk</text>
+<text x="1050" y="597" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">WiredTiger data, journal, oplog</text>
+<rect x="910" y="616" width="280" height="44" rx="8" fill="#fdf6ec" stroke="#b45309" stroke-width="1" />
+<text x="1050" y="634" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Health check every 5 min</text>
+<text x="1050" y="651" font-size="12" font-weight="600" fill="#b45309" text-anchor="middle">plus nightly backup at 02:00</text>
+<polyline points="640,164 640,300" fill="none" stroke="#1d5fa8" stroke-width="2.2" marker-end="url(#b)"/>
+<rect x="552.0" y="221" width="176" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="640" y="235" font-size="13" font-weight="600" fill="#1d5fa8" text-anchor="middle">Writes and default reads</text>
+<polyline points="440,164 440,200 230,200 230,300" fill="none" stroke="#1d5fa8" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="242.0" y="188" width="176" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="330" y="202" font-size="13" font-weight="600" fill="#1d5fa8" text-anchor="middle">Optional secondary reads</text>
+<polyline points="840,164 840,200 1050,200 1050,300" fill="none" stroke="#1d5fa8" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#b)"/>
+<rect x="858.0" y="188" width="176" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="946" y="202" font-size="13" font-weight="600" fill="#1d5fa8" text-anchor="middle">Optional secondary reads</text>
+<polyline points="100,164 100,260" fill="none" stroke="#52606d" stroke-width="1.8" marker-end="url(#m)"/>
+<rect x="60.0" y="221" width="80" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="100" y="235" font-size="13" font-weight="600" fill="#52606d" text-anchor="middle">SSH, admin</text>
+<polyline points="480,428 392,428" fill="none" stroke="#00684a" stroke-width="2.2" marker-end="url(#g)"/>
+<rect x="409" y="405" width="54" height="17" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="436" y="418" font-size="13" font-weight="700" fill="#00684a" text-anchor="middle">Oplog</text>
+<polyline points="392,482 480,482" fill="none" stroke="#52606d" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#m)" marker-start="url(#m)"/>
+<rect x="400" y="459" width="72" height="17" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="436" y="472" font-size="12" font-weight="600" fill="#52606d" text-anchor="middle">Heartbeat</text>
+<polyline points="800,428 888,428" fill="none" stroke="#00684a" stroke-width="2.2" marker-end="url(#g)"/>
+<rect x="817" y="405" width="54" height="17" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="844" y="418" font-size="13" font-weight="700" fill="#00684a" text-anchor="middle">Oplog</text>
+<polyline points="800,482 888,482" fill="none" stroke="#52606d" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#m)" marker-start="url(#m)"/>
+<rect x="808" y="459" width="72" height="17" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="844" y="472" font-size="12" font-weight="600" fill="#52606d" text-anchor="middle">Heartbeat</text>
+<polyline points="230,674 230,722 1050,722 1050,674" fill="none" stroke="#52606d" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#m)" marker-start="url(#m)"/>
+<rect x="480.0" y="710" width="320" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="640" y="724" font-size="13" font-weight="600" fill="#52606d" text-anchor="middle">Heartbeat every 2 s between mongo1 and mongo3</text>
+<rect x="880" y="790" width="340" height="72" rx="8" fill="#fdf6ec" stroke="#b45309" stroke-width="1.5" />
+<text x="1050" y="819" font-size="17" font-weight="700" fill="#1f2933" text-anchor="middle">Off-site backup storage</text>
+<text x="1050" y="843" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">Object store or backup server</text>
+<polyline points="1130,674 1130,788" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#o)"/>
+<rect x="1075.0" y="743" width="110" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0" />
+<text x="1130" y="757" font-size="13" font-weight="600" fill="#b45309" text-anchor="middle">post-backup.sh</text>
+<rect x="40" y="752" width="790" height="110" rx="8" fill="#f7f7f8" stroke="#9aa5b1" stroke-width="1" />
+<text x="60" y="778" font-size="15" font-weight="700" fill="#1f2933" text-anchor="start">What happens when a node fails</text>
+<text x="60" y="802" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start">One node down: the other two still form a majority. If it was the primary, they elect a new one,</text>
+<text x="60" y="821" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start">typically within about 12 seconds, and drivers reconnect on their own.</text>
+<text x="60" y="845" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start">Two nodes down: no majority, so the survivor becomes read-only until another node returns.</text>
+</svg>

@@ -1,0 +1,23 @@
+# Small settings for a test cluster such as kind or minikube. NOT for production.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target: {kind: StatefulSet, name: mongodb}
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/affinity
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: {cpu: 250m, memory: 1Gi}
+          limits: {memory: 2Gi}
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 5Gi
+  - target: {kind: PersistentVolumeClaim, name: mongodb-backup}
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 5Gi

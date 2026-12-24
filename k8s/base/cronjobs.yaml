@@ -1,0 +1,129 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-backup
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 200Gi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mongodb-backup
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels: {role: mongodb-client}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: backup
+              image: mongo:9.0.9
+              command: [bash, /scripts/backup.sh]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: RETENTION_DAYS, value: "7"}
+                - {name: SEEDS, value: "mongodb-0.mongodb-svc.mongodb.svc.cluster.local:27017,mongodb-1.mongodb-svc.mongodb.svc.cluster.local:27017,mongodb-2.mongodb-svc.mongodb.svc.cluster.local:27017"}
+                - name: BACKUP_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: mongodb-users, key: BACKUP_PASSWORD}
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+                limits: {memory: 2Gi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: backup, mountPath: /backup}
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: ca, mountPath: /etc/mongodb/tls, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: backup
+              persistentVolumeClaim: {claimName: mongodb-backup}
+            - name: scripts
+              configMap: {name: mongodb-jobs}
+            - name: ca
+              secret:
+                secretName: mongodb-tls
+                items: [{key: ca.crt, path: ca.crt}]
+            - name: tmp
+              emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mongodb-health
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels: {role: mongodb-client}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: health
+              image: mongo:9.0.9
+              command:
+                - mongosh
+                - mongodb://mongodb-0.mongodb-svc.mongodb.svc.cluster.local:27017,mongodb-1.mongodb-svc.mongodb.svc.cluster.local:27017,mongodb-2.mongodb-svc.mongodb.svc.cluster.local:27017/admin?replicaSet=rs-prod
+                - --tls
+                - --tlsCAFile=/etc/mongodb/tls/ca.crt
+                - --quiet
+                - --norc
+                - --file
+                - /scripts/health.js
+              env:
+                - {name: HOME, value: /tmp}
+                - name: MONITOR_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: mongodb-users, key: MONITOR_PASSWORD}
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {memory: 256Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: ca, mountPath: /etc/mongodb/tls, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: scripts
+              configMap: {name: mongodb-jobs}
+            - name: ca
+              secret:
+                secretName: mongodb-tls
+                items: [{key: ca.crt, path: ca.crt}]
+            - name: tmp
+              emptyDir: {}

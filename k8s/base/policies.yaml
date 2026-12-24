@@ -1,0 +1,30 @@
+# Node drains may take down only one member at a time
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mongodb
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: mongodb}
+---
+# Only members, the kit's jobs and labelled application namespaces can connect.
+# Needs a network plugin that enforces NetworkPolicy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb
+spec:
+  podSelector:
+    matchLabels: {app: mongodb}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: mongodb}
+        - podSelector:
+            matchLabels: {role: mongodb-client}
+        - namespaceSelector:
+            matchLabels: {mongodb-access: "true"}
+      ports:
+        - {protocol: TCP, port: 27017}

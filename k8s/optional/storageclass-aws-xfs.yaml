@@ -1,0 +1,14 @@
+# Example for AWS EBS CSI: XFS, encrypted, kept when the claim is deleted.
+# Other clouds: keep fsType xfs and reclaimPolicy Retain, change the provisioner.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: mongodb-xfs
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  encrypted: "true"
+  csi.storage.k8s.io/fstype: xfs
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer
