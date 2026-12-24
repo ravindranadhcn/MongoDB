@@ -1,4 +1,26 @@
-# MongoDB 3-node replica set on Kubernetes
+# MongoDB on Kubernetes
+
+| Folder | What it holds |
+| --- | --- |
+| `base/`, `overlays/`, `scripts/` | 3-member replica set (this page) |
+| `sharded/` | Sharded cluster from zero: 2 routers, 3 config servers, 2 shards |
+| `convert/` | Convert the replica set to a sharded cluster in place |
+| `backup/` | Continuous backup and point-in-time recovery for both |
+| `optional/` | Storage class and worker node tuning |
+| `docs/` | The documents below |
+
+- [Step-by-step installation](docs/INSTALLATION_GUIDE.md) (both cluster types)
+- [Convert to sharded](docs/CONVERT_TO_SHARDED.md)
+- [Replica set or sharded: questions and answers](docs/REPLICASET_VS_SHARDED_QA.md)
+- [Backup and recovery](docs/BACKUP_AND_RECOVERY.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Performance tuning](docs/PERFORMANCE_TUNING.md)
+
+> Nothing here has been applied to a real cluster. Rehearse on a test cluster first.
+
+**Sharded certificate renewal:** `sharded/scripts/01-generate-certs.sh --renew`, `02-create-secrets.sh`, then `kubectl -n mongodb-sharded rollout restart statefulset/cfg`, and the same for `shard1`, `shard2` and `mongos`, waiting for each.
+
+## Replica set
 
 MongoDB Community 9.0.9 as a StatefulSet, with TLS, X.509 member authentication, health checks and nightly backups. The VM version of this setup is in [../VM](../VM/).
 

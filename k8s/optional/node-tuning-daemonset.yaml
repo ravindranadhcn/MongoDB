@@ -32,6 +32,15 @@ spec:
               echo 1 > /proc/sys/vm/overcommit_memory
               echo 1 > /proc/sys/vm/swappiness
               echo 262144 > /proc/sys/vm/max_map_count
+              echo 0 > /proc/sys/vm/zone_reclaim_mode
+              # Readahead 16 KB and no I/O scheduler on non-rotational disks. Spinning or
+              # virtual disks that report rotational are left as they are: set those
+              # through your platform if they are really SSD ("none").
+              for q in /sys/block/{sd*,vd*,xvd*,nvme*n*}/queue; do
+                [ -w "$q/scheduler" ] || continue
+                echo 16 > "$q/read_ahead_kb" || true
+                if [ "$(cat $q/rotational)" = 0 ]; then echo none > "$q/scheduler" || true; fi
+              done
       containers:
         - name: idle
           image: mongo:9.0.9

@@ -6,6 +6,7 @@ set -euo pipefail
 overlay="${1:-production}"
 [ -d "$K8S_DIR/overlays/$overlay" ] || die "No such overlay: $overlay"
 confirm_context
+not_converted; no_sidecar
 kc get secret mongodb-tls mongodb-users >/dev/null || die "Run 02-create-secrets.sh first"
 kubectl apply -k "$K8S_DIR/overlays/$overlay"
 info "Waiting for the three pods (first start downloads the image)"

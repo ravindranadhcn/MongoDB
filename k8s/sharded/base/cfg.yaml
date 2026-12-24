@@ -1,0 +1,136 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cfg
+  labels: {app: mdb, component: cfg}
+spec:
+  serviceName: cfg
+  replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy: {type: RollingUpdate}
+  selector:
+    matchLabels: {app: mdb, component: cfg}
+  template:
+    metadata:
+      labels: {app: mdb, component: cfg}
+    spec:
+      serviceAccountName: mongodb-cluster
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: {app: mdb, component: cfg}
+              topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: mdb, component: cfg}
+      initContainers:
+        - name: select-certificate
+          image: mongo:9.0.9
+          command:
+            - bash
+            - -ec
+            - |
+              install -m 400 "/all/$HOSTNAME.pem" /tls/server.pem
+              install -m 444 /all/ca.crt /tls/ca.crt
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: tls-all, mountPath: /all, readOnly: true}
+            - {name: tls, mountPath: /tls}
+      containers:
+        - name: mongod
+          image: mongo:9.0.9
+          command: [mongod, --config, /etc/mongo/cfg.conf]
+          ports:
+            - {name: mongodb, containerPort: 27019}
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: GLIBC_TUNABLES, value: glibc.pthread.rseq=0}
+          resources:
+            requests: {cpu: "1", memory: 4Gi}
+            limits: {cpu: "1", memory: 4Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          startupProbe:
+            tcpSocket: {port: mongodb}
+            periodSeconds: 10
+            failureThreshold: 180
+          livenessProbe:
+            tcpSocket: {port: mongodb}
+            periodSeconds: 20
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - mongodb://127.0.0.1:27019/?directConnection=true
+                - --tls
+                - --tlsCAFile=/etc/mongodb/tls/ca.crt
+                - --quiet
+                - --norc
+                - --eval
+                - "const h = db.hello(); quit(!h.setName || h.isWritablePrimary || h.secondary ? 0 : 1)"
+            periodSeconds: 20
+            timeoutSeconds: 15
+          volumeMounts:
+            - {name: data, mountPath: /data/db}
+            - {name: config, mountPath: /etc/mongo, readOnly: true}
+            - {name: tls, mountPath: /etc/mongodb/tls, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: mongodb-cluster-config}
+        - name: tls-all
+          secret: {secretName: mongodb-tls, defaultMode: 0440}
+        - name: tls
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 50Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cfg
+  labels: {app: mdb}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: mdb, component: cfg}
+  ports:
+    - {name: mongodb, port: 27019, targetPort: mongodb}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cfg
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: mdb, component: cfg}

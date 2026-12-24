@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mongodb-cluster-health
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 180
+      template:
+        metadata:
+          labels: {role: mongodb-client}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, runAsUser: 999, runAsGroup: 999, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: health
+              image: mongo:9.0.9
+              command: [bash, /scripts/health.sh]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: SETS, value: "cfg=cfg-0.cfg.mongodb-sharded.svc.cluster.local:27019,cfg-1.cfg.mongodb-sharded.svc.cluster.local:27019,cfg-2.cfg.mongodb-sharded.svc.cluster.local:27019 shard1=shard1-0.shard1.mongodb-sharded.svc.cluster.local:27018,shard1-1.shard1.mongodb-sharded.svc.cluster.local:27018,shard1-2.shard1.mongodb-sharded.svc.cluster.local:27018 shard2=shard2-0.shard2.mongodb-sharded.svc.cluster.local:27018,shard2-1.shard2.mongodb-sharded.svc.cluster.local:27018,shard2-2.shard2.mongodb-sharded.svc.cluster.local:27018"}
+                - {name: ROUTERS, value: "mongos-0.mongos-svc.mongodb-sharded.svc.cluster.local:27017,mongos-1.mongos-svc.mongodb-sharded.svc.cluster.local:27017"}
+                - name: MONITOR_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: mongodb-users, key: MONITOR_PASSWORD}
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {memory: 256Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: ca, mountPath: /etc/mongodb/tls, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: scripts
+              configMap: {name: mongodb-cluster-jobs}
+            - name: ca
+              secret:
+                secretName: mongodb-tls
+                items: [{key: ca.crt, path: ca.crt}]
+            - name: tmp
+              emptyDir: {}

@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongos
+  labels: {app: mongodb-cluster, component: mongos}
+spec:
+  serviceName: mongos-svc
+  replicas: 2
+  podManagementPolicy: Parallel
+  updateStrategy: {type: RollingUpdate}
+  selector:
+    matchLabels: {app: mongodb-cluster, component: mongos}
+  template:
+    metadata:
+      labels: {app: mongodb-cluster, component: mongos}
+    spec:
+      serviceAccountName: mongodb-cluster
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: {app: mongodb-cluster, component: mongos}
+              topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: mongodb-cluster, component: mongos}
+      initContainers:
+        - name: select-certificate
+          image: mongo:9.0.9
+          command:
+            - bash
+            - -ec
+            - |
+              install -m 400 "/all/$HOSTNAME.pem" /tls/server.pem
+              install -m 444 /all/ca.crt /tls/ca.crt
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: tls-all, mountPath: /all, readOnly: true}
+            - {name: tls, mountPath: /tls}
+      containers:
+        - name: mongos
+          image: mongo:9.0.9
+          command: [mongos, --config, /etc/mongo/mongos.conf]
+          ports:
+            - {name: mongodb, containerPort: 27017}
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: GLIBC_TUNABLES, value: glibc.pthread.rseq=0}
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "1", memory: 2Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          startupProbe:
+            tcpSocket: {port: mongodb}
+            periodSeconds: 10
+            failureThreshold: 180
+          livenessProbe:
+            tcpSocket: {port: mongodb}
+            periodSeconds: 20
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - mongodb://127.0.0.1:27017/?directConnection=true
+                - --tls
+                - --tlsCAFile=/etc/mongodb/tls/ca.crt
+                - --quiet
+                - --norc
+                - --eval
+                - "quit(db.hello().ok ? 0 : 1)"
+            periodSeconds: 20
+            timeoutSeconds: 15
+          volumeMounts:
+            - {name: config, mountPath: /etc/mongo, readOnly: true}
+            - {name: tls, mountPath: /etc/mongodb/tls, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: mongodb-cluster-config}
+        - name: tls-all
+          secret: {secretName: mongodb-tls, defaultMode: 0440}
+        - name: tls
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongos-svc
+  labels: {app: mongodb-cluster}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: mongodb-cluster, component: mongos}
+  ports:
+    - {name: mongodb, port: 27017, targetPort: mongodb}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mongos
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: mongodb-cluster, component: mongos}

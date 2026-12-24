@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mongodb
+resources: [cfg.yaml, shard2.yaml, mongos.yaml, network.yaml, health.yaml, allow-new-pods.yaml]
+configMapGenerator:
+  - name: mongodb-cluster-config
+    files: [files/cfg.conf, files/shard2.conf, files/mongos.conf]
+  - name: mongodb-cluster-jobs
+    files: [files/health.sh]

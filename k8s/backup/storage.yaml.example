@@ -1,0 +1,14 @@
+# Copy to storage.yaml (never commit it), fill in, and pass to enable.sh.
+# Use a bucket only for backups, outside this cluster.
+storage:
+  type: s3
+  s3:
+    region: ap-south-1
+    bucket: YOUR-BACKUP-BUCKET
+    prefix: k8s-prod
+    credentials:
+      access-key-id: YOUR_KEY_ID
+      secret-access-key: YOUR_SECRET_KEY
+pitr:
+  enabled: false
+  oplogSpanMin: 1

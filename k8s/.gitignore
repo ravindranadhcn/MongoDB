@@ -1,1 +1,4 @@
 certs/
+
+storage.yaml
+sharded/certs/

@@ -1,0 +1,45 @@
+# Nightly full snapshot and 30-day retention. The oplog stream runs in the sidecars.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pbm-snapshot
+spec:
+  schedule: "30 1 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels: {role: mongodb-client}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, runAsUser: 999, runAsGroup: 999, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: snapshot
+              image: percona/percona-backup-mongodb:2.18.0
+              command: [sh, -c, "pbm backup --wait && pbm cleanup --older-than=30d --yes"]
+              env:
+                - {name: HOME, value: /tmp}
+                - name: PBM_PASSWORD
+                  valueFrom: {secretKeyRef: {name: mongodb-pbm, key: PBM_PASSWORD}}
+                - name: PBM_MONGODB_URI
+                  value: "mongodb://pbm:$(PBM_PASSWORD)@cfg-0.cfg.mongodb-sharded.svc.cluster.local:27019,cfg-1.cfg.mongodb-sharded.svc.cluster.local:27019,cfg-2.cfg.mongodb-sharded.svc.cluster.local:27019/?authSource=admin&replicaSet=cfg&tls=true&tlsCAFile=/etc/mongodb/tls/ca.crt"
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {memory: 512Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: ca, mountPath: /etc/mongodb/tls, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: ca
+              secret: {secretName: mongodb-tls, items: [{key: ca.crt, path: ca.crt}]}
+            - name: tmp
+              emptyDir: {}

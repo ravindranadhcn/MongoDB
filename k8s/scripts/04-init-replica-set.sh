@@ -3,6 +3,7 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 confirm_context
+not_converted
 ADMIN_PW="$(secret ADMIN_PASSWORD)"; MONITOR_PW="$(secret MONITOR_PASSWORD)"
 BACKUP_PW="$(secret BACKUP_PASSWORD)"; APP_PW="$(secret APP_PASSWORD)"
 APP_USER="$(secret APP_USER)"; APP_DB="$(secret APP_DB)"

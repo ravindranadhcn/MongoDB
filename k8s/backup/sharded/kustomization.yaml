@@ -1,0 +1,79 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mongodb-sharded
+resources:
+  - ../../sharded/overlays/production
+  - snapshot-cronjob.yaml
+patches:
+  - target: {kind: StatefulSet, name: cfg}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/-
+        value:
+          name: pbm-agent
+          image: percona/percona-backup-mongodb:2.18.0
+          command: [pbm-agent]
+          env:
+            - {name: HOME, value: /tmp}
+            - name: PBM_PASSWORD
+              valueFrom: {secretKeyRef: {name: mongodb-pbm, key: PBM_PASSWORD}}
+            - name: PBM_MONGODB_URI
+              value: "mongodb://pbm:$(PBM_PASSWORD)@localhost:27019/?authSource=admin&tls=true&tlsCAFile=/etc/mongodb/tls/ca.crt"
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tls, mountPath: /etc/mongodb/tls, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+  - target: {kind: StatefulSet, name: shard1}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/-
+        value:
+          name: pbm-agent
+          image: percona/percona-backup-mongodb:2.18.0
+          command: [pbm-agent]
+          env:
+            - {name: HOME, value: /tmp}
+            - name: PBM_PASSWORD
+              valueFrom: {secretKeyRef: {name: mongodb-pbm, key: PBM_PASSWORD}}
+            - name: PBM_MONGODB_URI
+              value: "mongodb://pbm:$(PBM_PASSWORD)@localhost:27018/?authSource=admin&tls=true&tlsCAFile=/etc/mongodb/tls/ca.crt"
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tls, mountPath: /etc/mongodb/tls, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+  - target: {kind: StatefulSet, name: shard2}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/-
+        value:
+          name: pbm-agent
+          image: percona/percona-backup-mongodb:2.18.0
+          command: [pbm-agent]
+          env:
+            - {name: HOME, value: /tmp}
+            - name: PBM_PASSWORD
+              valueFrom: {secretKeyRef: {name: mongodb-pbm, key: PBM_PASSWORD}}
+            - name: PBM_MONGODB_URI
+              value: "mongodb://pbm:$(PBM_PASSWORD)@localhost:27018/?authSource=admin&tls=true&tlsCAFile=/etc/mongodb/tls/ca.crt"
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tls, mountPath: /etc/mongodb/tls, readOnly: true}
+            - {name: tmp, mountPath: /tmp}

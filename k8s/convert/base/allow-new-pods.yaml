@@ -1,0 +1,14 @@
+# Lets the new cluster pods reach the existing replica set
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-from-cluster
+spec:
+  podSelector:
+    matchLabels: {app: mongodb}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: mongodb-cluster}}
+      ports:
+        - {protocol: TCP, port: 27017}

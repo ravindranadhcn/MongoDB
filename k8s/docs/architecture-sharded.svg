@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Sharded cluster: applications connect to two mongos routers, which route to two three-member shards and use a three-member config server replica set; members of each set are in different zones"><defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d5fa8"/></marker>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs><rect width="1200" height="780" fill="#fff"/>
+<text x="30" y="40" font-size="22" font-weight="700" fill="#1f2933" text-anchor="start">MongoDB 9.0.9 sharded cluster on Kubernetes</text>
+<text x="30" y="64" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">Namespace mongodb-sharded. TLS on every link; X.509 certificates between members</text>
+<rect x="380" y="84" width="440" height="56" rx="8" fill="#eef4fb" stroke="#1d5fa8" stroke-width="1.5" />
+<text x="600" y="109" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">Application pods</text>
+<text x="600" y="129" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">connect to the mongos Service, port 27017</text>
+<rect x="250" y="188" width="240" height="62" rx="8" fill="#f7f7f8" stroke="#1d5fa8" stroke-width="2" />
+<text x="370" y="213" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">mongos-0  :27017</text>
+<text x="370" y="235" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">router pod, zone A</text>
+<polyline points="600,140 600,164 370,164 370,186" fill="none" stroke="#1d5fa8" stroke-width="2" marker-end="url(#b)"/>
+<rect x="710" y="188" width="240" height="62" rx="8" fill="#f7f7f8" stroke="#1d5fa8" stroke-width="2" />
+<text x="830" y="213" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">mongos-1  :27017</text>
+<text x="830" y="235" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">router pod, zone B</text>
+<polyline points="600,140 600,164 830,164 830,186" fill="none" stroke="#1d5fa8" stroke-width="2" marker-end="url(#b)"/>
+<polyline points="370,250 370,276 600,276 600,296" fill="none" stroke="#52606d" stroke-width="2" marker-end="url(#m)"/>
+<polyline points="830,250 830,276 600,276 600,296" fill="none" stroke="#52606d" stroke-width="2" marker-end="url(#m)"/>
+<rect x="360" y="298" width="480" height="178" rx="8" fill="#fdf6ec" stroke="#b45309" stroke-width="2" />
+<text x="600.0" y="322" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">Config servers: StatefulSet cfg</text>
+<text x="600.0" y="342" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">cluster metadata and users</text>
+<rect x="372.0" y="356" width="144.0" height="106" rx="8" fill="#fff" stroke="#00684a" stroke-width="2" />
+<text x="444.0" y="382" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">cfg-0</text>
+<text x="444.0" y="404" font-size="12" font-weight="700" fill="#00684a" text-anchor="middle">PRIMARY</text>
+<text x="444.0" y="426" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone A</text>
+<text x="444.0" y="446" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27019</text>
+<rect x="528.0" y="356" width="144.0" height="106" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.2" />
+<text x="600.0" y="382" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">cfg-1</text>
+<text x="600.0" y="404" font-size="12" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="600.0" y="426" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone B</text>
+<text x="600.0" y="446" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27019</text>
+<rect x="684.0" y="356" width="144.0" height="106" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.2" />
+<text x="756.0" y="382" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">cfg-2</text>
+<text x="756.0" y="404" font-size="12" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="756.0" y="426" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone C</text>
+<text x="756.0" y="446" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27019</text>
+<rect x="40" y="548" width="540" height="178" rx="8" fill="#f0f7f4" stroke="#00684a" stroke-width="2" />
+<text x="310.0" y="572" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">Shard 1: StatefulSet shard1</text>
+<text x="310.0" y="592" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">holds part of the data</text>
+<rect x="52.0" y="606" width="164.0" height="106" rx="8" fill="#fff" stroke="#00684a" stroke-width="2" />
+<text x="134.0" y="632" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">shard1-0</text>
+<text x="134.0" y="654" font-size="12" font-weight="700" fill="#00684a" text-anchor="middle">PRIMARY</text>
+<text x="134.0" y="676" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone A</text>
+<text x="134.0" y="696" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27018</text>
+<rect x="228.0" y="606" width="164.0" height="106" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.2" />
+<text x="310.0" y="632" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">shard1-1</text>
+<text x="310.0" y="654" font-size="12" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="310.0" y="676" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone B</text>
+<text x="310.0" y="696" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27018</text>
+<rect x="404.0" y="606" width="164.0" height="106" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.2" />
+<text x="486.0" y="632" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">shard1-2</text>
+<text x="486.0" y="654" font-size="12" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="486.0" y="676" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone C</text>
+<text x="486.0" y="696" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27018</text>
+<rect x="620" y="548" width="540" height="178" rx="8" fill="#f0f7f4" stroke="#00684a" stroke-width="2" />
+<text x="890.0" y="572" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">Shard 2: StatefulSet shard2</text>
+<text x="890.0" y="592" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">holds the rest of the data</text>
+<rect x="632.0" y="606" width="164.0" height="106" rx="8" fill="#fff" stroke="#00684a" stroke-width="2" />
+<text x="714.0" y="632" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">shard2-0</text>
+<text x="714.0" y="654" font-size="12" font-weight="700" fill="#00684a" text-anchor="middle">PRIMARY</text>
+<text x="714.0" y="676" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone A</text>
+<text x="714.0" y="696" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27018</text>
+<rect x="808.0" y="606" width="164.0" height="106" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.2" />
+<text x="890.0" y="632" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">shard2-1</text>
+<text x="890.0" y="654" font-size="12" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="890.0" y="676" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone B</text>
+<text x="890.0" y="696" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27018</text>
+<rect x="984.0" y="606" width="164.0" height="106" rx="8" fill="#fff" stroke="#7b8794" stroke-width="1.2" />
+<text x="1066.0" y="632" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">shard2-2</text>
+<text x="1066.0" y="654" font-size="12" font-weight="700" fill="#52606d" text-anchor="middle">SECONDARY</text>
+<text x="1066.0" y="676" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">zone C</text>
+<text x="1066.0" y="696" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">:27018</text>
+<polyline points="250,219 200,219 200,546" fill="none" stroke="#1d5fa8" stroke-width="2" marker-end="url(#b)"/>
+<polyline points="950,219 1000,219 1000,546" fill="none" stroke="#1d5fa8" stroke-width="2" marker-end="url(#b)"/>
+<rect x="120" y="370" width="160" height="40" rx="8" fill="#fff" stroke="none" stroke-width="0" />
+<text x="200" y="386" font-size="12" font-weight="600" fill="#1d5fa8" text-anchor="middle">reads and writes</text>
+<text x="200" y="402" font-size="12" font-weight="600" fill="#1d5fa8" text-anchor="middle">by shard key</text>
+<rect x="920" y="370" width="160" height="40" rx="8" fill="#fff" stroke="none" stroke-width="0" />
+<text x="1000" y="386" font-size="12" font-weight="600" fill="#1d5fa8" text-anchor="middle">reads and writes</text>
+<text x="1000" y="402" font-size="12" font-weight="600" fill="#1d5fa8" text-anchor="middle">by shard key</text>
+<text x="600" y="752" font-size="13" font-weight="600" fill="#1f2933" text-anchor="middle">Pods of one set never share a worker node. With nodes in three zones, one zone can fail.</text>
+</svg>

@@ -24,6 +24,7 @@ if [ "$FILE" != --list ]; then
   if [ -n "$TO" ] && [ -z "$NSI" ]; then die "--to needs --ns"; fi
 fi
 confirm_context
+not_converted
 ADMIN_PW="$(secret ADMIN_PASSWORD)"
 POD=mongodb-restore; USER_ADDED=no
 cleanup() {

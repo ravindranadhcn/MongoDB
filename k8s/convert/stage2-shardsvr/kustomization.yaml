@@ -1,0 +1,17 @@
+# Turns rs-prod into a shard server (rolling restart) and stops the old nightly
+# dump, which would no longer cover the whole cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mongodb
+resources:
+  - ../stage1-new-servers
+configMapGenerator:
+  - name: mongodb-config
+    behavior: replace
+    files: [files/mongod.conf]
+patches:
+  - target: {kind: CronJob, name: mongodb-backup}
+    patch: |-
+      - op: add
+        path: /spec/suspend
+        value: true

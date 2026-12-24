@@ -22,6 +22,15 @@ confirm_context() {
   [ "$a" = "$ctx" ] || die "Cancelled"
 }
 
+# The plain replica set scripts must not undo a conversion or a backup sidecar
+not_converted() {
+  ! kc get statefulset cfg >/dev/null 2>&1 || die "This replica set is now a shard. Use the convert/ and sharded/ scripts."
+}
+no_sidecar() {
+  ! kc get statefulset mongodb -o 'jsonpath={.spec.template.spec.containers[*].name}' 2>/dev/null | grep -qw pbm-agent ||
+    die "Continuous backup is enabled. Deploy with backup/scripts/enable.sh, or this would remove it."
+}
+
 secret() { kc get secret mongodb-users -o "jsonpath={.data.$1}" | base64 --decode; }
 
 # mongo_exec <pod> <uri> <javascript> [NAME=value ...]

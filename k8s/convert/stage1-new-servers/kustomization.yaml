@@ -1,0 +1,6 @@
+# Adds config servers, routers and shard2. The existing replica set is unchanged.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../overlays/production
+  - ../base

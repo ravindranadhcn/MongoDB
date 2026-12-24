@@ -3,6 +3,7 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 confirm_context
+not_converted
 ADMIN_PW="$(secret ADMIN_PASSWORD)"
 FAILS=0
 check() { # description command...

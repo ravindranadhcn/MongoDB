@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mongodb-cluster
+automountServiceAccountToken: false
+---
+# Stable name applications use to reach the routers
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongos
+  labels: {app: mdb}
+spec:
+  selector: {app: mdb, component: mongos}
+  ports:
+    - {name: mongodb, port: 27017, targetPort: mongodb}
+---
+# Data servers accept only cluster members and the kit's jobs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-data
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: component, operator: In, values: [cfg, shard1, shard2]}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: mdb}}
+        - podSelector: {matchLabels: {app: mongodb}}
+        - podSelector: {matchLabels: {role: mongodb-client}}
+---
+# Only the routers accept applications
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-routers
+spec:
+  podSelector:
+    matchLabels: {app: mdb, component: mongos}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: mdb}}
+        - podSelector: {matchLabels: {role: mongodb-client}}
+        - namespaceSelector: {matchLabels: {mongodb-access: "true"}}
+      ports:
+        - {protocol: TCP, port: 27017}
