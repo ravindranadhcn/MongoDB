@@ -1,5 +1,16 @@
 # MongoDB 3-node replica set for production
 
+## Install by operating system
+
+Self-contained scripts and a guide for each combination:
+
+| | Ubuntu | Red Hat family |
+| --- | --- | --- |
+| 3-node replica set | [ubuntu/replica-set](ubuntu/replica-set/README.md) | [redhat/replica-set](redhat/replica-set/README.md) |
+| Sharded cluster | [ubuntu/sharded-cluster](ubuntu/sharded-cluster/README.md) | [redhat/sharded-cluster](redhat/sharded-cluster/README.md) |
+
+The `scripts/` folder beside this file is the earlier version that handles both systems.
+
 Scripts, architecture diagram and instructions for a MongoDB Community 9.0.9 replica set on three Linux VMs.
 
 ![Architecture](docs/architecture-diagram.png)
